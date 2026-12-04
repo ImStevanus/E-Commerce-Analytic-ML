@@ -1,0 +1,18 @@
+{
+  "class_names": [
+    "Tshirts",
+    "Shirts",
+    "Casual Shoes",
+    "Watches",
+    "Sports Shoes",
+    "Kurtas",
+    "Tops",
+    "Handbags",
+    "Heels",
+    "Sunglasses"
+  ],
+  "img_height": 64,
+  "img_width": 48,
+  "model_terpilih": "CNN + Augmentasi",
+  "pra_pemrosesan": "resize ke (img_width, img_height), RGB, bagi 255"
+}
