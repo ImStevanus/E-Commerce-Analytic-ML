@@ -44,6 +44,188 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+if "entered_dashboard" not in st.session_state:
+    st.session_state.entered_dashboard = False
+
+
+def inject_glass_theme(is_landing: bool) -> None:
+    """Menerapkan tema modern dark glassmorphism pada halaman depan dan dashboard."""
+    hide_sidebar_css = (
+        """
+        [data-testid="stSidebar"], [data-testid="collapsedControl"] {
+            display: none !important;
+        }
+        """
+        if is_landing
+        else ""
+    )
+    st.markdown(
+        f"""
+        <style>
+        {hide_sidebar_css}
+        /* Latar belakang gradasi modern + ambient glow */
+        .stApp {{
+            background:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.18), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.18), transparent 36%),
+                radial-gradient(circle at 75% 85%, rgba(16, 185, 129, 0.12), transparent 40%),
+                linear-gradient(135deg, #070B19 0%, #0F172A 52%, #111827 100%);
+            color: #F1F5F9;
+        }}
+        [data-testid="stHeader"] {{
+            background: rgba(7, 11, 25, 0.45) !important;
+            backdrop-filter: blur(12px);
+        }}
+        /* Sidebar glass */
+        [data-testid="stSidebar"] {{
+            background: rgba(15, 23, 42, 0.72) !important;
+            backdrop-filter: blur(18px) !important;
+            -webkit-backdrop-filter: blur(18px) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+        }}
+        /* Card glassmorphism umum untuk form, metric, expander, dan hero */
+        [data-testid="stForm"],
+        [data-testid="stMetric"],
+        [data-testid="stExpander"],
+        .glass-card {{
+            background: rgba(255, 255, 255, 0.05) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28) !important;
+        }}
+        [data-testid="stMetric"] {{
+            padding: 14px 18px !important;
+        }}
+        .glass-card {{
+            padding: 22px 22px;
+            height: 100%;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }}
+        .glass-card:hover {{
+            transform: translateY(-4px);
+            border-color: rgba(96, 165, 250, 0.45) !important;
+            box-shadow: 0 12px 36px rgba(59, 130, 246, 0.20) !important;
+        }}
+        .hero-box {{
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 40px 36px;
+            margin-bottom: 26px;
+            text-align: center;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+        }}
+        .hero-badge {{
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.40);
+            color: #93C5FD;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }}
+        .hero-title {{
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #F8FAFC 0%, #93C5FD 50%, #C4B5FD 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }}
+        .hero-sub,
+        .hero-box p.hero-sub {{
+            color: #CBD5E1;
+            font-size: 1.06rem;
+            max-width: 780px;
+            margin: 0 auto !important;
+            text-align: center !important;
+            line-height: 1.6;
+        }}
+        .card-icon {{
+            font-size: 1.85rem;
+            margin-bottom: 8px;
+        }}
+        .card-title {{
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin-bottom: 6px;
+        }}
+        .card-desc {{
+            font-size: 0.90rem;
+            color: #CBD5E1;
+            line-height: 1.5;
+        }}
+        .card-tag {{
+            display: inline-block;
+            margin-top: 10px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #6EE7B7;
+        }}
+        /* Tombol utama gradasi modern */
+        .stButton > button[kind="primary"],
+        .stDownloadButton > button[kind="primary"] {{
+            background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            border-radius: 12px !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+            padding: 0.65rem 1.4rem !important;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35) !important;
+            transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+        }}
+        .stButton > button[kind="primary"]:hover {{
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.50) !important;
+        }}
+        /* Tabs & Input glassy */
+        [data-baseweb="tab-list"] {{
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }}
+        [data-baseweb="tab"] {{
+            border-radius: 8px !important;
+            color: #CBD5E1 !important;
+        }}
+        [aria-selected="true"][data-baseweb="tab"] {{
+            background: rgba(59, 130, 246, 0.25) !important;
+            color: #FFFFFF !important;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+inject_glass_theme(is_landing=not st.session_state.entered_dashboard)
+
+
+def style_plotly_glass(fig):
+    """Menyesuaikan latar grafik Plotly agar menyatu dengan tema dark glassmorphism."""
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0.03)",
+        font=dict(color="#E2E8F0"),
+        xaxis=dict(gridcolor="rgba(255,255,255,0.08)"),
+        yaxis=dict(gridcolor="rgba(255,255,255,0.08)"),
+    )
+    return fig
+
 MODELS_DIR = "models"
 
 CLUSTER_PROFILES: Dict[int, Dict[str, str]] = {
@@ -359,11 +541,131 @@ def pad_to_aspect_white(img: Image.Image, target_w: int, target_h: int, margin: 
 
 
 # ==============================================================================
+# HALAMAN PEMBUKA (LANDING PAGE)
+# ==============================================================================
+if not st.session_state.entered_dashboard:
+    st.markdown(
+        """
+        <div class="hero-box">
+            <div class="hero-badge">✨ Project UAS AIC01 Machine Learning • Kelompok 1</div>
+            <div class="hero-title">🛍️ Sistem Cerdas Analitik & Rekomendasi E-Commerce</div>
+            <div class="hero-sub">
+                Platform analitik terpadu berbasis kecerdasan buatan yang mengintegrasikan empat kemampuan utama
+                untuk membantu tim marketing, merchandising, dan katalog memahami perilaku pelanggan secara menyeluruh.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        st.markdown(
+            """
+            <div class="glass-card">
+                <div class="card-icon">🎯</div>
+                <div class="card-title">Prediksi Pembelian</div>
+                <div class="card-desc">
+                    Memprediksi apakah sesi kunjungan berakhir dengan transaksi (<code>Revenue</code>)
+                    beserta simulasi <i>threshold</i> untuk menekan kerugian Negatif Palsu.
+                </div>
+                <span class="card-tag">Soal 2 • MLP Classifier</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c2:
+        st.markdown(
+            """
+            <div class="glass-card">
+                <div class="card-icon">👥</div>
+                <div class="card-title">Segmentasi Sesi</div>
+                <div class="card-desc">
+                    Mengelompokkan pengunjung ke dalam 3 segmen perilaku: <i>Window Shoppers</i>,
+                    <i>The Shoppers</i>, dan <i>The Bouncers</i> lengkap dengan aksi bisnisnya.
+                </div>
+                <span class="card-tag">Soal 3 • K-Means (K=3)</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c3:
+        st.markdown(
+            """
+            <div class="glass-card">
+                <div class="card-icon">🛒</div>
+                <div class="card-title">Rekomendasi Bundling</div>
+                <div class="card-desc">
+                    Menemukan pasangan produk yang paling kuat keterkaitannya dari data transaksi
+                    berdasarkan metrik <i>Support</i>, <i>Confidence</i>, dan <i>Lift</i>.
+                </div>
+                <span class="card-tag">Soal 4 • FP-Growth (972 Aturan)</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c4:
+        st.markdown(
+            """
+            <div class="glass-card">
+                <div class="card-icon">👕</div>
+                <div class="card-title">Pengenalan Gambar</div>
+                <div class="card-desc">
+                    Mengklasifikasikan foto produk fashion ke dalam 10 kategori secara otomatis,
+                    dilengkapi pembersihan latar putih agar akurat pada foto bebas.
+                </div>
+                <span class="card-tag">Soal 5 • CNN (Akurasi 89,8%)</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.markdown(
+        """
+        <div style="
+            margin-top: 22px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 16px;
+            padding: 16px 24px;
+            text-align: center;
+        ">
+            <div style="font-size: 0.85rem; color: #93C5FD; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 8px;">
+                ANGGOTA KELOMPOK 1
+            </div>
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; font-size: 0.92rem; color: #E2E8F0;">
+                <span style="padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">38250019 - Steve Chenaldy Chendra</span>
+                <span style="padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">38250024 - Ahmad Faris Maulana</span>
+                <span style="padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">38250029 - Stevanus</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    _, btn_col, _ = st.columns([1.4, 1.2, 1.4])
+    with btn_col:
+        if st.button("🚀 Analisis Sekarang", type="primary", use_container_width=True):
+            st.session_state.entered_dashboard = True
+            st.rerun()
+
+    st.stop()
+
+
+# ==============================================================================
 # SIDEBAR
 # ==============================================================================
 with st.sidebar:
     st.title("🛍️ Sistem Cerdas E-Commerce")
     st.caption("Project UAS AIC01 Machine Learning — Kelompok 1")
+
+    if st.button("🏠 Kembali ke Halaman Depan", use_container_width=True):
+        st.session_state.entered_dashboard = False
+        st.rerun()
+    st.divider()
 
     PAGES = [
         "📊 Prediksi Pembelian & Segmen (Soal 2 & 3)",
@@ -525,39 +827,79 @@ if selected_page == PAGES[0]:
                 res_col1, res_col2 = st.columns(2)
 
                 with res_col1:
-                    st.markdown("#### 🎯 Prediksi Pembelian (Soal 2 — MLP Classifier)")
+                    st.markdown("#### 🎯 Prediksi Pembelian (Soal 2 — MLP)")
                     if pred_class == 1:
-                        st.success(f"**HASIL: BERPOTENSI MEMBELI (Prob ≥ {decision_threshold:.2f})**")
+                        st.success(f"**BERPOTENSI MEMBELI** (≥ {decision_threshold * 100:.0f}%)")
                     else:
-                        st.info(f"**HASIL: TIDAK MEMBELI (Prob < {decision_threshold:.2f})**")
+                        st.info(f"**TIDAK MEMBELI** (< {decision_threshold * 100:.0f}%)")
 
-                    st.metric("Probabilitas Transaksi (Revenue = True)", f"{pred_proba * 100:.1f}%")
-                    st.progress(min(max(pred_proba, 0.0), 1.0))
+                    fig_gauge = go.Figure(
+                        go.Indicator(
+                            mode="gauge+number+delta",
+                            value=pred_proba * 100,
+                            number={"suffix": "%", "font": {"size": 34, "color": "#F8FAFC"}},
+                            delta={"reference": decision_threshold * 100, "suffix": "% vs Threshold", "increasing": {"color": "#10B981"}, "decreasing": {"color": "#F59E0B"}},
+                            title={"text": "Probabilitas Transaksi (Revenue = True)", "font": {"size": 14, "color": "#CBD5E1"}},
+                            gauge={
+                                "axis": {"range": [0, 100], "tickcolor": "#94A3B8"},
+                                "bar": {"color": "#10B981" if pred_class == 1 else "#3B82F6"},
+                                "bgcolor": "rgba(255,255,255,0.05)",
+                                "bordercolor": "rgba(255,255,255,0.15)",
+                                "steps": [
+                                    {"range": [0, decision_threshold * 100], "color": "rgba(148, 163, 184, 0.16)"},
+                                    {"range": [decision_threshold * 100, 100], "color": "rgba(16, 185, 129, 0.18)"},
+                                ],
+                                "threshold": {
+                                    "line": {"color": "#F43F5E", "width": 3},
+                                    "thickness": 0.8,
+                                    "value": decision_threshold * 100,
+                                },
+                            },
+                        )
+                    )
+                    fig_gauge.update_layout(height=250, margin=dict(l=20, r=20, t=45, b=10))
+                    st.plotly_chart(style_plotly_glass(fig_gauge), use_container_width=True)
 
                     if pred_class == 1:
-                        st.markdown(
-                            "**Tindakan Marketing:** Pengunjung diprediksi akan bertransaksi. "
-                            "Segera fasilitasi dengan layanan *live chat*, rekomendasi *cross-sell*, atau "
-                            "insentif *free shipping* agar tidak batal di tahap akhir."
-                        )
+                        st.caption("**Aksi:** Fasilitasi *live chat*, rekomendasi *cross-sell*, atau *free shipping*.")
                     elif pred_proba >= 0.30:
-                        st.markdown(
-                            "**Catatan Biaya Kesalahan (Negatif Palsu):** Meski di bawah threshold aktif, "
-                            "probabilitas cukup tinggi (≥ 30%). Pertimbangkan pemberian voucher ringan atau *retargeting* "
-                            "agar calon pembeli potensial tidak lolos."
-                        )
+                        st.caption("**Aksi (Negatif Palsu):** Probabilitas cukup tinggi (≥ 30%), pertimbangkan voucher ringan / *retargeting*.")
                     else:
-                        st.markdown(
-                            "**Tindakan Marketing:** Peluang transaksi saat ini masih rendah. "
-                            "Hindari promo agresif yang mahal; cukup tampilkan katalog populer atau *newsletter*."
-                        )
+                        st.caption("**Aksi:** Peluang masih rendah; cukup tampilkan katalog populer / *newsletter*.")
 
                 with res_col2:
-                    st.markdown("#### 👥 Segmentasi Pengunjung (Soal 3 — K-Means K=3)")
+                    st.markdown("#### 👥 Segmentasi Pengunjung (Soal 3 — K-Means)")
                     st.markdown(f"##### {prof['nama']}")
-                    st.metric("Tingkat Konversi Historis Segmen", prof["konversi"])
-                    st.write(f"**Karakteristik:** {prof['ringkasan']}")
-                    st.write(f"**Rekomendasi Aksi Bisnis:** {prof['aksi']}")
+
+                    dists = np.linalg.norm(kmeans.cluster_centers_ - x_clus_scaled, axis=1)
+                    sim_scores = np.exp(-dists)
+                    sim_pct = (sim_scores / sim_scores.sum()) * 100
+
+                    seg_names_short = ["Klaster 0: Window Shoppers", "Klaster 1: The Shoppers", "Klaster 2: The Bouncers"]
+                    seg_conv = [14.93, 23.98, 0.47]
+                    seg_vis_df = pd.DataFrame(
+                        {
+                            "Segmen": seg_names_short,
+                            "Kecocokan (%)": sim_pct,
+                            "Konversi Historis (%)": seg_conv,
+                            "Status": ["Terpilih" if i == cluster_id else "Lainnya" for i in range(3)],
+                        }
+                    )
+                    fig_seg_match = px.bar(
+                        seg_vis_df,
+                        x="Kecocokan (%)",
+                        y="Segmen",
+                        orientation="h",
+                        color="Status",
+                        color_discrete_map={"Terpilih": "#10B981", "Lainnya": "rgba(148,163,184,0.45)"},
+                        text=seg_vis_df.apply(lambda r: f"{r['Kecocokan (%)']:.1f}% (Konversi: {r['Konversi Historis (%)']}%)", axis=1),
+                        title="Kecocokan Sesi Terhadap 3 Segmen",
+                        height=250,
+                    )
+                    fig_seg_match.update_traces(textposition="auto")
+                    fig_seg_match.update_layout(showlegend=False, xaxis_range=[0, 115], margin=dict(l=10, r=20, t=40, b=10))
+                    st.plotly_chart(style_plotly_glass(fig_seg_match), use_container_width=True)
+                    st.caption(f"**Aksi Bisnis:** {prof['aksi']}")
 
                 st.markdown("##### Perbandingan Profil Sesi Ini vs Rata-rata 3 Klaster (Skala Standardisasi)")
                 comp_df = pd.DataFrame(
@@ -579,7 +921,7 @@ if selected_page == PAGES[0]:
                     height=380,
                 )
                 fig_clus.update_layout(xaxis_tickangle=-25, margin=dict(t=20, b=40))
-                st.plotly_chart(fig_clus, use_container_width=True)
+                st.plotly_chart(style_plotly_glass(fig_clus), use_container_width=True)
 
             except Exception as exc:
                 st.error(f"Terjadi kesalahan saat memproses prediksi: {exc}")
@@ -658,12 +1000,12 @@ if selected_page == PAGES[0]:
                         seg_counts = out_df["Nama_Segmen"].value_counts().reset_index()
                         seg_counts.columns = ["Segmen", "Jumlah"]
                         fig_seg = px.pie(seg_counts, names="Segmen", values="Jumlah", title="Distribusi Segmen Sesi", hole=0.4)
-                        st.plotly_chart(fig_seg, use_container_width=True)
+                        st.plotly_chart(style_plotly_glass(fig_seg), use_container_width=True)
                     with c2:
                         buy_counts = out_df["Prediksi_Membeli"].value_counts().reset_index()
                         buy_counts.columns = ["Status", "Jumlah"]
                         fig_buy = px.bar(buy_counts, x="Status", y="Jumlah", color="Status", title=f"Hasil Klasifikasi (Threshold {decision_threshold:.2f})")
-                        st.plotly_chart(fig_buy, use_container_width=True)
+                        st.plotly_chart(style_plotly_glass(fig_buy), use_container_width=True)
 
                     st.dataframe(out_df, use_container_width=True, hide_index=True)
                     st.download_button(
@@ -804,18 +1146,35 @@ elif selected_page == PAGES[1]:
                 )
 
                 top_n["Aturan"] = top_n["antecedents_txt"] + " → " + top_n["consequents_txt"]
-                fig_rules = px.bar(
-                    top_n.iloc[::-1],
-                    x=sort_by,
-                    y="Aturan",
-                    orientation="h",
-                    color="confidence",
-                    color_continuous_scale="Teal",
-                    title=f"Top {len(top_n)} Aturan Bundling (diurutkan berdasarkan {sort_by.capitalize()})",
-                    height=max(320, 42 * len(top_n)),
-                )
-                fig_rules.update_layout(margin=dict(l=10, r=20, t=40, b=20))
-                st.plotly_chart(fig_rules, use_container_width=True)
+                ch1, ch2 = st.columns([1.2, 1])
+                with ch1:
+                    fig_rules = px.bar(
+                        top_n.iloc[::-1],
+                        x=sort_by,
+                        y="Aturan",
+                        orientation="h",
+                        color="confidence",
+                        color_continuous_scale="Teal",
+                        text_auto=".2f",
+                        title=f"Top {len(top_n)} Aturan ({sort_by.capitalize()})",
+                        height=max(340, 42 * len(top_n)),
+                    )
+                    fig_rules.update_layout(margin=dict(l=10, r=20, t=40, b=20))
+                    st.plotly_chart(style_plotly_glass(fig_rules), use_container_width=True)
+                with ch2:
+                    fig_bubble = px.scatter(
+                        matched.head(30),
+                        x="confidence",
+                        y="lift",
+                        size="support",
+                        color="Strategi_Promo",
+                        hover_name="consequents_txt",
+                        hover_data={"antecedents_txt": True, "support": ":.4f", "confidence": ":.2%", "lift": ":.2f"},
+                        title="Peta Kekuatan Aturan (Confidence vs Lift)",
+                        height=max(340, 42 * len(top_n)),
+                    )
+                    fig_bubble.update_layout(xaxis_tickformat=".0%", legend=dict(orientation="h", y=-0.25), margin=dict(l=10, r=20, t=40, b=20))
+                    st.plotly_chart(style_plotly_glass(fig_bubble), use_container_width=True)
     except Exception as exc:
         st.error(f"Gagal memuat aturan bundling: {exc}")
 
@@ -907,7 +1266,26 @@ elif selected_page == PAGES[2]:
                             )
                     with gcol2:
                         st.success(f"**Prediksi Kategori: {top_label}**")
-                        st.metric("Tingkat Keyakinan Model", f"{top_conf * 100:.1f}%")
+
+                        fig_cnn_gauge = go.Figure(
+                            go.Indicator(
+                                mode="gauge+number",
+                                value=top_conf * 100,
+                                number={"suffix": "%", "font": {"size": 32, "color": "#F8FAFC"}},
+                                title={"text": f"Keyakinan Model: {top_label}", "font": {"size": 14, "color": "#CBD5E1"}},
+                                gauge={
+                                    "axis": {"range": [0, 100]},
+                                    "bar": {"color": "#10B981" if top_conf >= 0.60 else "#F59E0B"},
+                                    "bgcolor": "rgba(255,255,255,0.05)",
+                                    "steps": [
+                                        {"range": [0, 60], "color": "rgba(245, 158, 11, 0.16)"},
+                                        {"range": [60, 100], "color": "rgba(16, 185, 129, 0.18)"},
+                                    ],
+                                },
+                            )
+                        )
+                        fig_cnn_gauge.update_layout(height=210, margin=dict(l=20, r=20, t=40, b=10))
+                        st.plotly_chart(style_plotly_glass(fig_cnn_gauge), use_container_width=True)
 
                         if top_conf < 0.60:
                             st.warning(
@@ -921,18 +1299,26 @@ elif selected_page == PAGES[2]:
                             )
 
                         prob_df = pd.DataFrame(
-                            {"Kategori": class_names, "Probabilitas": probs}
+                            {
+                                "Kategori": class_names,
+                                "Probabilitas": probs,
+                                "Status": ["Terpilih" if i == top_idx else "Lainnya" for i in range(len(class_names))],
+                            }
                         ).sort_values("Probabilitas", ascending=True)
                         fig_cnn = px.bar(
                             prob_df,
                             x="Probabilitas",
                             y="Kategori",
                             orientation="h",
+                            color="Status",
+                            color_discrete_map={"Terpilih": "#10B981", "Lainnya": "rgba(148,163,184,0.45)"},
+                            text=prob_df["Probabilitas"].map(lambda v: f"{v * 100:.1f}%"),
                             title="Distribusi Probabilitas per Kategori",
                             height=360,
                         )
-                        fig_cnn.update_layout(xaxis_tickformat=".0%", margin=dict(t=40, b=20))
-                        st.plotly_chart(fig_cnn, use_container_width=True)
+                        fig_cnn.update_traces(textposition="outside")
+                        fig_cnn.update_layout(showlegend=False, xaxis_range=[0, 1.15], xaxis_tickformat=".0%", margin=dict(t=40, b=20))
+                        st.plotly_chart(style_plotly_glass(fig_cnn), use_container_width=True)
 
     except Exception as exc:
         st.error(f"Gagal memuat atau menjalankan model CNN: {exc}")
