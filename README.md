@@ -3,7 +3,7 @@
 Aplikasi interaktif berbasis **Streamlit** yang mengintegrasikan hasil pemodelan dari keempat modul pada notebook `AIC01_UAS_Kelompok1.ipynb`:
 
 1. **Prediksi Pembelian (Soal 2 — MLP Classifier)**: Memprediksi apakah sesi kunjungan berakhir dengan pembelian (`Revenue`) beserta probabilitas dan rekomendasi tindakan marketing.
-2. **Segmentasi Sesi Pengunjung (Soal 3 — K-Means, K=3)**: Mengelompokkan sesi ke dalam segmen *The Window Shoppers*, *The Shoppers*, atau *The Bouncers* beserta profil dan aksi bisnisnya.
+2. **Segmentasi Sesi Pengunjung (Soal 3 — K-Means, K=4)**: Mengelompokkan sesi ke dalam segmen *The Window Shoppers*, *The Shoppers*, atau *The Bouncers* beserta profil dan aksi bisnisnya.
 3. **Rekomendasi Bundling Produk (Soal 4 — Association Rules)**: Menampilkan rekomendasi pasangan produk berdasarkan item yang dipilih beserta nilai *Support*, *Confidence*, dan *Lift*.
 4. **Pengenalan Gambar Produk Fashion (Soal 5 — CNN)**: Mengklasifikasikan gambar produk yang diunggah ke dalam 10 kategori fashion.
 
