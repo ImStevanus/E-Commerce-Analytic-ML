@@ -20,10 +20,24 @@ Aplikasi interaktif berbasis **Streamlit** yang mengintegrasikan hasil pemodelan
   - `cnn_fashion.keras`
   - `label_kelas.json`
 
+## Cara Mengunduh dari GitHub (Download ZIP)
+
+1. Buka halaman repositori GitHub proyek ini.
+2. Klik tombol hijau **`<> Code`** di kanan atas daftar file, lalu pilih **`Download ZIP`**.
+3. Setelah file `E-Commerce-Analytic-ML-main.zip` selesai diunduh, klik kanan file tersebut dan pilih **`Extract All...`** (Windows) atau ekstrak ke folder pilihan Anda.
+4. **Penting (perhatikan folder ganda saat ekstrak di Windows):**
+   Saat mengekstrak ZIP dari GitHub, Windows biasanya membuat dua lapis folder bernama `E-Commerce-Analytic-ML-main\E-Commerce-Analytic-ML-main\`.
+   Pastikan Anda **masuk ke folder bagian dalam** yang langsung berisi file `app.py`, `requirements.txt`, dan folder `models/` sebelum membuka terminal atau VS Code.
+
 ## Cara Menjalankan Aplikasi
 
-1. Pastikan Python 3.10+ sudah terpasang.
-2. Buat dan aktifkan virtual environment (`.venv`) di folder proyek (disarankan agar versi library konsisten di berbagai device):
+1. Pastikan **Python 3.10+** sudah terpasang (saat instalasi Python di Windows, centang opsi *Add Python to PATH*).
+2. Buka terminal (PowerShell / CMD / Terminal) **di dalam folder proyek** yang berisi `app.py` (misalnya via klik kanan di folder → *Open in Terminal*, atau `cd` ke folder tersebut).
+   - *Contoh jika hasil ekstrak berada di folder Downloads (sesuaikan jika lokasi berbeda):*
+     ```bash
+     cd Downloads\E-Commerce-Analytic-ML-main\E-Commerce-Analytic-ML-main
+     ```
+3. Buat dan aktifkan virtual environment (`.venv`) di folder proyek (disarankan agar versi library konsisten di berbagai device):
    ```bash
    python -m venv .venv
    ```
@@ -31,18 +45,19 @@ Aplikasi interaktif berbasis **Streamlit** yang mengintegrasikan hasil pemodelan
      ```bash
      .venv\Scripts\activate
      ```
+     *(Jika PowerShell menolak menjalankan script aktivasi, jalankan `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` terlebih dahulu, lalu ulangi `.venv\Scripts\activate`.)*
    - **Mac / Linux:**
      ```bash
      source .venv/bin/activate
      ```
-3. Instal seluruh dependensi:
+4. Instal seluruh dependensi:
    ```bash
    pip install -r requirements.txt
    ```
-4. Jalankan aplikasi Streamlit dari folder proyek:
+5. Jalankan aplikasi Streamlit dari folder proyek:
    ```bash
    streamlit run app.py
    ```
-5. Buka tautan lokal yang muncul di terminal (biasanya `http://localhost:8501`) di browser.
+6. Buka tautan lokal yang muncul di terminal (biasanya `http://localhost:8501`) di browser.
 
 > **Catatan untuk Notebook di VS Code:** Jika ingin menjalankan `AIC01_UAS_Kelompok1.ipynb` di VS Code pada device lain, buka folder proyek via **File → Open Folder...**, aktifkan `.venv`, instal juga `ipykernel`, `mlxtend`, `kagglehub`, `openpyxl`, dan `seaborn`, lalu pilih kernel `.venv` di pojok kanan atas notebook.
